@@ -1,40 +1,30 @@
-# JunkForge — Vercel deployment package
+# JunkCode Generator
 
-This is a static website. It has no backend, API routes, database, build step, or npm dependencies. All code generation runs in the visitor's browser.
+A browser-based C++ filler-code generator that creates fresh randomized output every time you generate.
 
-## Deploy with Vercel (no CLI)
-1. Extract this ZIP.
-2. In Vercel, choose **Add New → Project** and import a Git repository containing these files, or use Vercel's supported CLI deployment flow.
-3. Set **Framework Preset** to **Other**.
-4. Leave **Build Command** and **Output Directory** empty (the site is at the project root).
-5. Deploy.
+## Features
 
-## Deploy with Vercel CLI
-From this extracted folder:
+- Randomized C++ code generation
+- Different code structures and formatting
+- Random identifiers, constants and seeds
+- Adjustable code block count
+- Multiple complexity settings
+- Copy generated code
+- Download generated `.cpp` files
+- No backend or dependencies required
 
-```bash
-npm i -g vercel
-vercel
-```
+## Deployment
 
-Follow the prompts. For production deployment:
+This project is ready for Vercel.
 
-```bash
-vercel --prod
-```
+1. Upload the project to GitHub.
+2. Import the repository into Vercel.
+3. Select Framework Preset: Other.
+4. Leave Build Command empty.
+5. Set Output Directory to `.`.
+6. Click Deploy.
 
-## Local preview
-You can open `index.html` directly, or run:
+## Run Locally
 
 ```bash
 py -m http.server 8000
-```
-
-Then visit http://127.0.0.1:8000.
-
-## Notes
-- `index.html` is the complete app.
-- `vercel.json` supplies minimal static-site URL settings.
-- `favicon.svg` prevents a missing-favicon request.
-- `/health` is intentionally not an API route; this is a static frontend and does not need a health endpoint.
-- Every generation happens client-side. No generated code is uploaded to a server.
