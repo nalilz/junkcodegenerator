@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0c12">
+  <meta name="description" content="A local, offline C++ filler-code generator with randomized patterns, names and formatting.">
+  <title>JunkForge — C++ Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b11;
+      --panel: rgba(17, 21, 32, .88);
+      --panel-2: #111624;
+      --line: rgba(151, 166, 204, .14);
+      --muted: #8d96ad;
+      --text: #e8ecf7;
+      --accent: #9b7bff;
+      --accent-2: #5de0cb;
+      --danger: #ff7c91;
+      --shadow: 0 22px 65px rgba(0,0,0,.32);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 500px at 85% -5%, rgba(108,83,214,.19), transparent 62%),
+        radial-gradient(700px 420px at -10% 12%, rgba(48,170,155,.10), transparent 58%),
+        var(--bg);
+    }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1440px, calc(100% - 44px)); margin: 0 auto; padding: 28px 0 36px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:30px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .logo {
+      width:42px; height:42px; display:grid; place-items:center; border-radius:13px;
+      background: linear-gradient(140deg, rgba(155,123,255,.25), rgba(93,224,203,.13));
+      border:1px solid rgba(173,155,255,.3); box-shadow: 0 8px 26px rgba(112,91,224,.13);
+      color:#c8baff; font-weight:800; letter-spacing:-2px; font-size:18px;
+    }
+    .brand-name { font-weight:750; letter-spacing:-.04em; font-size:18px; }
+    .brand-sub { color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin-top:3px; }
+    .top-right { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 12px rgba(93,224,203,.75); }
+    .pill { border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:999px; padding:7px 11px; }
+    .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:25px; margin:0 0 22px; }
+    .eyebrow { color:var(--accent-2); font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
+    h1 { font-size:clamp(28px, 4vw, 43px); letter-spacing:-.055em; line-height:1.04; margin:0; font-weight:760; }
+    .hero p { color:var(--muted); max-width:650px; line-height:1.6; margin:11px 0 0; font-size:13px; }
+    .hero-note { display:flex; align-items:center; gap:8px; color:#b6bfd5; font-size:11px; padding:10px 13px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:310px minmax(0,1fr); gap:17px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(16px); }
+    .settings { padding:20px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:19px; }
+    .section-title { font-size:13px; font-weight:720; letter-spacing:-.01em; }
+    .section-tag { font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:7px; padding:4px 7px; }
+    .field { margin-bottom:19px; }
+    .field-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; gap:10px; }
+    label, .field-label { font-size:12px; color:#c8cee0; font-weight:600; }
+    .field-value { color:var(--accent-2); font:600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    select {
+      width:100%; appearance:none; color:var(--text); background:#0d111b; border:1px solid var(--line); border-radius:10px;
+      padding:11px 34px 11px 12px; outline:none; font-size:12px;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d96ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center;
+    }
+    select:focus { border-color:rgba(155,123,255,.7); }
+    input[type="range"] { width:100%; accent-color:var(--accent); height:5px; cursor:pointer; }
+    .range-ends { display:flex; justify-content:space-between; color:#667087; font:10px ui-monospace, monospace; margin-top:5px; }
+    .divider { height:1px; background:var(--line); margin:7px 0 17px; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:13px 0; }
+    .toggle-copy { min-width:0; }
+    .toggle-copy strong { display:block; font-size:12px; font-weight:600; }
+    .toggle-copy span { display:block; margin-top:4px; color:var(--muted); font-size:10px; line-height:1.4; }
+    .switch { position:relative; flex:0 0 auto; width:36px; height:20px; }
+    .switch input { position:absolute; opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; border-radius:999px; background:#282f40; border:1px solid #3a4358; transition:.2s; }
+    .slider:before { content:""; position:absolute; width:12px; height:12px; top:3px; left:3px; border-radius:50%; background:#9aa4ba; transition:.2s; }
+    .switch input:checked + .slider { background:rgba(155,123,255,.32); border-color:rgba(155,123,255,.7); }
+    .switch input:checked + .slider:before { transform:translateX(16px); background:#d3c7ff; }
+    .primary, .secondary, .icon-btn {
+      border:0; border-radius:11px; font-size:12px; font-weight:700; transition:transform .15s, filter .15s, border-color .15s;
+    }
+    .primary { width:100%; padding:13px 15px; color:#0a0b12; background:linear-gradient(100deg, #b29aff, #76e5d2); box-shadow:0 8px 25px rgba(127,140,246,.16); }
+    .primary:hover, .secondary:hover, .icon-btn:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .primary:active, .secondary:active, .icon-btn:active { transform:translateY(0); }
+    .secondary { background:rgba(255,255,255,.045); border:1px solid var(--line); color:#d5daea; padding:10px 13px; }
+    .side-foot { margin-top:14px; color:#717b92; font-size:10px; line-height:1.55; }
+    .workspace { min-width:0; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:13px; }
+    .stat { border:1px solid var(--line); border-radius:13px; padding:12px 14px; background:rgba(17,21,32,.68); min-width:0; }
+    .stat-label { color:var(--muted); font-size:10px; margin-bottom:6px; }
+    .stat-value { font:650 16px ui-monospace, SFMono-Regular, Menlo, monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .output-panel { overflow:hidden; }
+    .output-head { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.018); }
+    .file-title { display:flex; align-items:center; gap:10px; min-width:0; }
+    .file-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:#a99aff; background:rgba(155,123,255,.12); font-size:10px; font-weight:800; }
+    .file-name { font-size:12px; font-weight:650; }
+    .file-meta { color:var(--muted); font-size:10px; margin-top:3px; }
+    .actions { display:flex; align-items:center; gap:7px; }
+    .icon-btn { display:flex; align-items:center; gap:7px; background:#171d2b; color:#d5daea; border:1px solid var(--line); padding:9px 11px; }
+    .icon-btn svg { width:13px; height:13px; }
+    .code-wrap { min-height:580px; max-height:72vh; overflow:auto; background:#0b0e16; position:relative; }
+    pre { margin:0; padding:21px 24px 28px; color:#cbd4e7; font:12px/1.76 "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; tab-size:4; white-space:pre; min-width:max-content; }
+    .empty-state { min-height:580px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; color:var(--muted); text-align:center; padding:30px; }
+    .empty-icon { width:48px; height:48px; border:1px solid var(--line); border-radius:15px; display:grid; place-items:center; color:var(--accent); font-size:20px; background:rgba(155,123,255,.08); }
+    .empty-state strong { color:#d8deee; font-size:13px; }
+    .empty-state span { font-size:11px; line-height:1.5; max-width:270px; }
+    .output-foot { display:flex; justify-content:space-between; gap:12px; padding:10px 15px; border-top:1px solid var(--line); color:#788299; font-size:10px; background:rgba(255,255,255,.015); }
+    .output-foot span:last-child { color:#9a8bdb; }
+    .toast { position:fixed; right:22px; bottom:22px; z-index:5; background:#192233; border:1px solid rgba(93,224,203,.28); color:#e4fff9; border-radius:12px; padding:12px 15px; box-shadow:var(--shadow); font-size:12px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .kbd { font:10px ui-monospace,monospace; color:#929bb1; border:1px solid var(--line); border-radius:5px; padding:2px 5px; }
+    @media (max-width: 930px) { .layout { grid-template-columns:1fr; } .settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; } .settings .section-head, .settings .divider, .settings .primary, .settings .side-foot { grid-column:1/-1; } .settings .field { margin-bottom:14px; } .code-wrap { min-height:450px; } .empty-state { min-height:450px; } }
+    @media (max-width: 620px) { .shell { width:min(100% - 24px, 1440px); padding-top:16px; } .topbar { margin-bottom:23px; } .top-right { display:none; } .hero { display:block; } .hero-note { display:inline-flex; margin-top:15px; } .settings { display:block; padding:16px; } .stats { grid-template-columns:repeat(2,1fr); } .output-head { align-items:flex-start; flex-direction:column; } .actions { width:100%; } .actions button { flex:1; justify-content:center; } pre { padding:16px; font-size:11px; } .output-foot { flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">Jf.</div>
+        <div><div class="brand-name">JunkForge</div><div class="brand-sub">C++ filler generator</div></div>
+      </div>
+      <div class="top-right"><span class="status-dot"></span><span>Runs locally in your browser</span><span class="pill">OFFLINE READY</span></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Randomized source builder</div>
+        <h1>Generate something<br>different every run.</h1>
+        <p>Build disposable C++ filler modules with shuffled code patterns, fresh identifiers, varied constants and randomized formatting. No server, account or dependencies required.</p>
+      </div>
+      <div class="hero-note"><span>✦</span> New seed · New structure · New style</div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel settings">
+        <div class="section-head"><div class="section-title">Generator settings</div><div class="section-tag">CONFIG</div></div>
+
+        <div class="field">
+          <div class="field-top"><label for="blocks">Code blocks</label><span class="field-value" id="blocksValue">14</span></div>
+          <input id="blocks" type="range" min="4" max="32" value="14" step="1">
+          <div class="range-ends"><span>4 · Light</span><span>32 · Dense</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="complexity">Complexity</label></div>
+          <select id="complexity">
+            <option value="light">Lightweight</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="heavy">Heavy</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="format">Formatting</label></div>
+          <select id="format">
+            <option value="random" selected>Random every run</option>
+            <option value="kr4">K&amp;R · 4 spaces</option>
+            <option value="allman4">Allman · 4 spaces</option>
+            <option value="tabs">K&amp;R · Tabs</option>
+            <option value="allman2">Allman · 2 spaces</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="naming">Naming style</label></div>
+          <select id="naming">
+            <option value="random" selected>Random every run</option>
+            <option value="camel">camelCase</option>
+            <option value="snake">snake_case</option>
+            <option value="pascal">PascalCase types / camelCase funcs</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><strong>Use namespace</strong><span>Wrap generated functions in a fresh namespace.</span></div>
+          <label class="switch"><input id="namespace" type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><strong>Opaque branches</strong><span>Add deterministic arithmetic conditions to some blocks.</span></div>
+          <label class="switch"><input id="opaque" type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><strong>Generated banner</strong><span>Include a seed and build note at the top.</span></div>
+          <label class="switch"><input id="banner" type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <button class="primary" id="generate">✦ &nbsp; Generate new code</button>
+        <div class="side-foot">Generated code is synthetic filler only. It does not inspect processes, access files, make network requests or include anti-debugging behavior.</div>
+      </aside>
+
+      <section class="workspace">
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Code blocks</div><div class="stat-value" id="statBlocks">—</div></div>
+          <div class="stat"><div class="stat-label">Lines</div><div class="stat-value" id="statLines">—</div></div>
+          <div class="stat"><div class="stat-label">Characters</div><div class="stat-value" id="statChars">—</div></div>
+          <div class="stat"><div class="stat-label">Build seed</div><div class="stat-value" id="statSeed">—</div></div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="output-head">
+            <div class="file-title">
+              <div class="file-icon">C++</div>
+              <div><div class="file-name">junk_output.cpp</div><div class="file-meta" id="fileMeta">Waiting for generation</div></div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" id="copy" title="Copy generated code" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy
+              </button>
+              <button class="icon-btn" id="download" title="Download .cpp file" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>Download .cpp
+              </button>
+            </div>
+          </div>
+          <div class="code-wrap" id="codeWrap">
+            <div class="empty-state" id="emptyState"><div class="empty-icon">⌘</div><strong>Your next code sample starts here</strong><span>Choose your settings and hit Generate new code. Every run creates a fresh structure and seed.</span><span class="kbd">Ctrl + Enter</span></div>
+            <pre id="codeOutput" hidden><code id="codeText"></code></pre>
+          </div>
+          <div class="output-foot"><span id="formatMeta">Output: C++17 · No external dependencies</span><span id="statusMeta">Ready when you are</span></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const PREFIXES = ['calc', 'sync', 'parse', 'init', 'fetch', 'update', 'hash', 'validate', 'buffer', 'resolve', 'encode', 'dispatch', 'fold', 'mix', 'trace', 'build', 'merge', 'route'];
+      const NOUNS = ['State', 'Node', 'Metric', 'Context', 'Payload', 'Offset', 'Header', 'Token', 'Frame', 'Cache', 'Stream', 'Packet', 'Value', 'Block', 'Result', 'Cursor', 'Record', 'Signal'];
+      const usedNames = new Set();
+      let currentCode = '';
+      let toastTimer;
+
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (items) => items[rand(0, items.length - 1)];
+      const hex = (n) => '0x' + n.toString(16).toUpperCase().padStart(8, '0') + 'u';
+      const unique = (base) => {
+        let value = base;
+        let suffix = 2;
+        while (usedNames.has(value.toLowerCase())) value = `${base}${suffix++}`;
+        usedNames.add(value.toLowerCase());
+        return value;
+      };
+      function name(type = false, style = 'camel') {
+        const p = pick(PREFIXES);
+        const n = pick(NOUNS);
+        const number = rand(10, 999);
+        let result;
+        if (type) result = p[0].toUpperCase() + p.slice(1) + n + number;
+        else if (style === 'snake') result = `${p}_${n.toLowerCase()}_${number}`;
+        else result = `${p}${n}${number}`;
+        return unique(result);
+      }
+      function rotateLeft(expr, amount) {
+        const shift = amount % 31 + 1;
+        return `(((${expr}) << ${shift}u) | (((${expr}) >> ${32 - shift}u)))`;
+      }
+      function getStyle(choice) {
+        if (choice === 'kr4') return { brace: 'kr', indent: '    ', label: 'K&R / 4 spaces' };
+        if (choice === 'allman4') return { brace: 'allman', indent: '    ', label: 'Allman / 4 spaces' };
+        if (choice === 'tabs') return { brace: 'kr', indent: '\t', label: 'K&R / tabs' };
+        if (choice === 'allman2') return { brace: 'allman', indent: '  ', label: 'Allman / 2 spaces' };
+        const styles = [
+          { brace: 'kr', indent: '    ', label: 'K&R / 4 spaces' },
+          { brace: 'allman', indent: '    ', label: 'Allman / 4 spaces' },
+          { brace: 'kr', indent: '\t', label: 'K&R / tabs' },
+          { brace: 'allman', indent: '  ', label: 'Allman / 2 spaces' }
+        ];
+        return pick(styles);
+      }
+      function formatSource(source, style, airy) {
+        let lines = source.split('\n');
+        if (style.brace === 'allman') {
+          const moved = [];
+          for (const line of lines) {
+            const match = line.match(/^(\s*)(.*?)\s\{$/);
+            if (match && match[2]) {
+              moved.push(match[1] + match[2]);
+              moved.push(match[1] + '{');
+            } else moved.push(line);
+          }
+          lines = moved;
+        }
+        lines = lines.map(line => {
+          const match = line.match(/^ */);
+          const count = match ? match[0].length : 0;
+          if (!count) return line;
+          const depth = Math.floor(count / 4);
+          return style.indent.repeat(depth) + line.slice(depth * 4);
+        });
+        let output = lines.join('\n');
+        if (airy) output = output.replace(/\n\n/g, '\n\n\n');
+        else output = output.replace(/\n{3,}/g, '\n\n');
+        return output.trim() + '\n';
+      }
+      function makeArithmetic(style, complexity, opaque) {
+        const fn = name(false, style), value = name(false, style), step = name(false, style), rounds = complexity === 'light' ? rand(3, 5) : complexity === 'heavy' ? rand(12, 22) : rand(6, 12);
+        const mul = rand(101, 65535) | 1, add = rand(1000, 900000), shift = rand(1, 31), mask = hex(rand(1, 0x7fffffff));
+        const body = [
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    std::uint32_t ${value} = seed ^ ${hex(rand(1, 0xffffffff))};`,
+          `    for (std::uint32_t ${step} = 0u; ${step} < ${rounds}u; ++${step}) {`,
+          `        ${value} += (${step} + ${rand(1, 90)}u) * ${mul}u + ${add}u;`,
+          `        ${value} = ${rotateLeft(value, shift)};`,
+          `        ${value} ^= (${value} >> ${rand(3, 13)}u) & ${mask};`,
+          `    }`,
+          opaque ? `    if ((((${value} ^ ${mask}) ^ ${mask}) == ${value})) {` : '',
+          opaque ? `        ${value} += ${hex(rand(1, 0xffffffff))};` : '',
+          opaque ? `    } else {` : '',
+          opaque ? `        ${value} ^= ${hex(rand(1, 0xffffffff))};` : '',
+          opaque ? `    }` : '',
+          `    return ${value};`,
+          `}`
+        ].filter(Boolean);
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function makeArrayFold(style, complexity) {
+        const fn = name(false, style), data = name(false, style), acc = name(false, style), i = name(false, style);
+        const length = complexity === 'light' ? rand(5, 8) : complexity === 'heavy' ? rand(18, 30) : rand(9, 17);
+        const values = Array.from({ length }, () => `0x${rand(0,255).toString(16).padStart(2,'0')}`).join(', ');
+        const body = [
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    constexpr std::array<std::uint8_t, ${length}> ${data} = { ${values} };`,
+          `    std::uint32_t ${acc} = seed ^ ${hex(rand(1, 0xffffffff))};`,
+          `    for (std::size_t ${i} = 0; ${i} < ${data}.size(); ++${i}) {`,
+          `        const auto item = static_cast<std::uint32_t>(${data}[${i}]);`,
+          `        ${acc} = (${acc} ^ (item + static_cast<std::uint32_t>(${i}) * ${rand(3, 31)}u));`,
+          `        ${acc} = ${rotateLeft(acc, rand(1, 31))};`,
+          `    }`,
+          `    return ${acc};`,
+          `}`
+        ];
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function makeSwitch(style, complexity) {
+        const fn = name(false, style), state = name(false, style), acc = name(false, style);
+        const caseCount = complexity === 'light' ? rand(2, 3) : complexity === 'heavy' ? rand(5, 7) : rand(3, 5);
+        const cases = Array.from({ length: caseCount }, (_, index) => index);
+        const body = [
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    std::uint32_t ${state} = seed + ${hex(rand(1, 0xffffffff))};`,
+          `    std::uint32_t ${acc} = seed ^ ${hex(rand(1, 0xffffffff))};`,
+          `    switch (${state} % ${caseCount + 2}u) {`,
+          ...cases.flatMap(c => [
+            `        case ${c}u:`,
+            `            ${acc} ${pick(['+=', '^=', '-='])} (${state} ${pick(['+', '^', '|'])} ${hex(rand(1, 0xffffffff))});`,
+            `            break;`
+          ]),
+          `        default:`,
+          `            ${acc} += (${state} * ${rand(3, 97)}u) ^ ${hex(rand(1, 0xffffffff))};`,
+          `            break;`,
+          `    }`,
+          `    return ${acc} ^ (${state} >> ${rand(2, 15)}u);`,
+          `}`
+        ];
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function makeStateMachine(style, complexity) {
+        const type = name(true, 'pascal'), fn = name(false, style), left = name(false, style), right = name(false, style), method = name(false, style), i = name(false, style);
+        const loops = complexity === 'light' ? rand(2, 4) : complexity === 'heavy' ? rand(9, 15) : rand(5, 8);
+        const body = [
+          `struct ${type} {`,
+          `    std::uint32_t ${left};`,
+          `    std::uint32_t ${right};`,
+          `    std::uint32_t ${method}(std::uint32_t input) {`,
+          `        switch (input % 4u) {`,
+          `            case 0u: ${left} += input ^ ${hex(rand(1, 0xffffffff))}; break;`,
+          `            case 1u: ${right} ^= input + ${hex(rand(1, 0xffffffff))}; break;`,
+          `            case 2u: ${left} = (${left} << 3u) | (${left} >> 29u); break;`,
+          `            default: ${right} += (${left} ^ input); break;`,
+          `        }`,
+          `        return ${left} ^ ${right};`,
+          `    }`,
+          `};`,
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    ${type} state{ seed ^ ${hex(rand(1, 0xffffffff))}, seed + ${hex(rand(1, 0xffffffff))} };`,
+          `    std::uint32_t result = 0u;`,
+          `    for (std::uint32_t ${i} = 0u; ${i} < ${loops}u; ++${i}) {`,
+          `        result ^= state.${method}(seed + ${i} * ${rand(3, 37)}u);`,
+          `    }`,
+          `    return result + state.${left};`,
+          `}`
+        ];
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function makeTemplate(style, complexity) {
+        const type = name(true, 'pascal'), fn = name(false, style), iterations = complexity === 'light' ? rand(2, 4) : complexity === 'heavy' ? rand(8, 14) : rand(4, 8);
+        const body = [
+          `template <std::uint32_t Multiplier, std::uint32_t Addend>`,
+          `struct ${type} {`,
+          `    static constexpr std::uint32_t apply(std::uint32_t value, std::uint32_t count) {`,
+          `        for (std::uint32_t index = 0u; index < count; ++index) {`,
+          `            value = value * Multiplier + Addend;`,
+          `        }`,
+          `        return value;`,
+          `    }`,
+          `};`,
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    return ${type}<${(rand(101, 65535) | 1)}u, ${rand(1000, 999999)}u>::apply(seed, ${iterations}u);`,
+          `}`
+        ];
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function makeTableTransform(style, complexity) {
+        const fn = name(false, style), table = name(false, style), acc = name(false, style), pos = name(false, style);
+        const n = complexity === 'light' ? 6 : complexity === 'heavy' ? 18 : 11;
+        const vals = Array.from({ length:n }, () => `${rand(1, 0xffffffff)}u`).join(', ');
+        const body = [
+          `std::uint32_t ${fn}(std::uint32_t seed) {`,
+          `    constexpr std::array<std::uint32_t, ${n}> ${table} = { ${vals} };`,
+          `    std::uint32_t ${acc} = seed;`,
+          `    for (std::size_t ${pos} = 0; ${pos} < ${table}.size(); ++${pos}) {`,
+          `        const auto part = ${table}[${pos}] ^ static_cast<std::uint32_t>(${pos} * ${rand(7, 61)}u);`,
+          `        ${acc} += part ^ (${acc} >> ${rand(2, 12)}u);`,
+          `    }`,
+          `    return ${acc};`,
+          `}`
+        ];
+        return { code: body.join('\n'), call: `${fn}(${rand(1, 100000)}u)` };
+      }
+      function showToast(message) {
+        const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+      function generate() {
+        usedNames.clear();
+        const requested = Number($('blocks').value);
+        const complexity = $('complexity').value;
+        const style = getStyle($('format').value);
+        const nameChoice = $('naming').value;
+        const namingStyle = nameChoice === 'random' ? pick(['camel', 'snake', 'camel', 'pascal']) : nameChoice;
+        const count = requested;
+        const seed = `${rand(0x100000, 0xffffff).toString(16)}${rand(0x100000, 0xffffff).toString(16)}`.toUpperCase();
+        const namespaceEnabled = $('namespace').checked;
+        const opaque = $('opaque').checked;
+        const banner = $('banner').checked;
+        const namespaceName = name(false, 'snake');
+        const generators = [makeArithmetic, makeArrayFold, makeSwitch, makeStateMachine, makeTemplate, makeTableTransform];
+        const blocks = [];
+        const calls = [];
+        for (let index = 0; index < count; index++) {
+          const generator = pick(generators);
+          const result = generator === makeArithmetic
+            ? generator(namingStyle, complexity, opaque)
+            : generator(namingStyle, complexity);
+          blocks.push(result.code);
+          calls.push(result.call);
+        }
+        // Shuffle definitions and invocation order independently for a different layout on each run.
+        for (let i = blocks.length - 1; i > 0; i--) { const j = rand(0, i); [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; }
+        for (let i = calls.length - 1; i > 0; i--) { const j = rand(0, i); [calls[i], calls[j]] = [calls[j], calls[i]]; }
+        const lines = [];
+        if (banner) {
+          lines.push('// Generated by JunkForge', `// Build seed: ${seed}`, '// Synthetic C++17 filler module. Review before integrating.', '');
+        }
+        lines.push('#include <array>', '#include <cstddef>', '#include <cstdint>', '');
+        if (namespaceEnabled) lines.push(`namespace ${namespaceName} {`, '');
+        lines.push(blocks.join('\n\n'), '');
+        lines.push('std::uint32_t execute_junk() {', '    std::uint32_t result = 0u;');
+        for (const call of calls) lines.push(`    result ^= ${call};`);
+        lines.push('    return result;', '}');
+        if (namespaceEnabled) {
+          lines.push('', `} // namespace ${namespaceName}`, '', `std::uint32_t run_all_junk() {`, `    return ${namespaceName}::execute_junk();`, '}');
+        }
+        const finalCode = formatSource(lines.join('\n'), style, Math.random() > 0.62);
+        currentCode = finalCode;
+        $('codeText').textContent = finalCode;
+        $('codeOutput').hidden = false;
+        $('emptyState').hidden = true;
+        $('copy').disabled = false;
+        $('download').disabled = false;
+        const lineCount = finalCode.split('\n').length - 1;
+        $('statBlocks').textContent = String(count);
+        $('statLines').textContent = lineCount.toLocaleString();
+        $('statChars').textContent = finalCode.length.toLocaleString();
+        $('statSeed').textContent = seed.slice(0, 8);
+        $('fileMeta').textContent = `C++17 · ${style.label} · ${complexity} complexity`;
+        $('formatMeta').textContent = `Output: C++17 · ${style.label} · ${namingStyle}`;
+        $('statusMeta').textContent = 'Generated just now';
+        showToast('Fresh code generated · seed ' + seed.slice(0, 8));
+      }
+      async function copyCode() {
+        if (!currentCode) return;
+        try {
+          await navigator.clipboard.writeText(currentCode);
+          showToast('Code copied to clipboard');
+        } catch (_) {
+          const area = document.createElement('textarea');
+          area.value = currentCode; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.appendChild(area); area.select();
+          try { document.execCommand('copy'); showToast('Code copied to clipboard'); }
+          catch (err) { showToast('Copy blocked by browser — use Ctrl+C in the code pane'); }
+          area.remove();
+        }
+      }
+      function downloadCode() {
+        if (!currentCode) return;
+        const blob = new Blob([currentCode], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'junk_output.cpp';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Downloaded junk_output.cpp');
+      }
+      $('blocks').addEventListener('input', () => $('blocksValue').textContent = $('blocks').value);
+      $('generate').addEventListener('click', generate);
+      $('copy').addEventListener('click', copyCode);
+      $('download').addEventListener('click', downloadCode);
+      document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); generate(); }
+      });
+      generate();
+    })();
+  </script>
+</body>
+</html>
